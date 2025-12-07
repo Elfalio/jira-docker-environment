@@ -1,0 +1,14 @@
+# Environment variables with secrets
+.env
+
+# Data volumes
+volumes/jira-home/*
+volumes/postgres-data/*
+!volumes/.gitkeep
+
+# Backups
+*.sql
+*.tar.gz
+
+# Logs
+*.log
