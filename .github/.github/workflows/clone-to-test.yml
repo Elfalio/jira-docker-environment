@@ -1,0 +1,52 @@
+name: Clone Production to Test
+
+on:
+  workflow_dispatch:  # Manual trigger only
+
+jobs:
+  clone-environment:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+      
+      - name: Set up Docker
+        uses: docker/setup-buildx-action@v2
+      
+      - name: Start production database
+        run: |
+          docker-compose -f docker-compose.prod.yml up -d postgres
+          sleep 10
+      
+      - name: Backup production database
+        run: |
+          docker exec jira-postgres-prod pg_dump -U jirauser jiradb > backup.sql
+      
+      - name: Stop test environment
+        run: docker-compose -f docker-compose.test.yml down || true
+      
+      - name: Clean test data
+        run: |
+          rm -rf volumes/postgres-data-test
+          rm -rf volumes/jira-home-test
+      
+      - name: Clone Jira home
+        run: cp -r volumes/jira-home volumes/jira-home-test
+      
+      - name: Start test database
+        run: |
+          docker-compose -f docker-compose.test.yml up -d postgres-test
+          sleep 10
+      
+      - name: Restore database to test
+        run: |
+          docker exec -i jira-postgres-test psql -U jirauser jiradb_test < backup.sql
+      
+      - name: Start test Jira
+        run: docker-compose -f docker-compose.test.yml up -d
+      
+      - name: Verify services
+        run: |
+          docker-compose -f docker-compose.prod.yml ps
+          docker-compose -f docker-compose.test.yml ps
