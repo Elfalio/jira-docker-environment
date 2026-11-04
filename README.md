@@ -14,4 +14,19 @@ Automated Jira production and test environment deployment using Docker Compose.
 - Docker Compose
 
 ## Quick Start
-Coming soon...
+
+Create a local `.env` file and set a unique password:
+
+```bash
+cp .env.example .env
+```
+
+Replace the placeholder in `.env`, then start the desired environment:
+
+```bash
+docker compose -f docker-compose.prod.yml up -d
+# or
+docker compose -f docker-compose.test.yml up -d
+```
+
+The `.env` file is excluded from Git. Do not commit it or share its contents.

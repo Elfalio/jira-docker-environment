@@ -7,7 +7,7 @@ services:
     environment:
       POSTGRES_DB: jiradb_test
       POSTGRES_USER: jirauser
-      POSTGRES_PASSWORD: jira_secure_password_2024
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     volumes:
       - ./volumes/postgres-data-test:/var/lib/postgresql/data
     networks:
@@ -24,7 +24,7 @@ services:
     environment:
       ATL_JDBC_URL: jdbc:postgresql://postgres-test:5432/jiradb_test
       ATL_JDBC_USER: jirauser
-      ATL_JDBC_PASSWORD: jira_secure_password_2024
+      ATL_JDBC_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       ATL_DB_DRIVER: org.postgresql.Driver
       ATL_DB_TYPE: postgres72
       JVM_MINIMUM_MEMORY: 1024m
